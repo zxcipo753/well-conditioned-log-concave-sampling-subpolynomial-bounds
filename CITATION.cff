@@ -1,7 +1,8 @@
 cff-version: 1.2.0
 message: "Please cite the accompanying manuscript when using these results or the verification code."
 title: "Quantitative Subpolynomial Query Bounds for Well-Conditioned Log-Concave Sampling"
-version: "1.0.0"
+version: "1.1.0"
+doi: "10.5281/zenodo.25423183"
 date-released: "2026-12-20"
 repository-code: "https://github.com/zxcipo753/well-conditioned-log-concave-sampling-subpolynomial-bounds"
 authors:
@@ -20,7 +21,8 @@ preferred-citation:
   type: unpublished
   title: "Quantitative Subpolynomial Query Bounds for Well-Conditioned Log-Concave Sampling"
   year: 2026
-  version: "1.0.0"
+  version: "1.1.0"
+  doi: "10.5281/zenodo.25423183"
   authors:
     - family-names: Wu
       given-names: Peiwei
@@ -30,3 +32,14 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0009-2486-2485"
       email: qianpeng@student.unimelb.edu.au
   url: "https://github.com/zxcipo753/well-conditioned-log-concave-sampling-subpolynomial-bounds"
+references:
+  - type: unpublished
+    title: "Quantitative Subpolynomial Query Bounds for Well-Conditioned Log-Concave Sampling"
+    year: 2026
+    version: "1.0.0"
+    doi: "10.5281/zenodo.25423184"
+    authors:
+      - family-names: Wu
+        given-names: Peiwei
+      - family-names: Peng
+        given-names: Qian

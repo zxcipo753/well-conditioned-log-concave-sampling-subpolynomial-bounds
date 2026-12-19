@@ -117,15 +117,27 @@ one (Proposition~\ref{prop:location}).
 
 \subsection{Relation to earlier work}
 
-Chewi et al.\ \cite{gaussian} developed query lower bounds including
-Gaussian instances. OpenAI \cite{openai} proved that, for condition
-number two, a known minimizer and fixed TV accuracy, every positive
-power of $d$ is an upper bound up to a constant depending on the power.
-Zhou and Suzuki \cite{zs} proved a lower bound
-$\exp(\Omega((\log d)^{1/3}))$, including a single unknown constant-warm
-draw. We study the growth between these results. A quantitative bound
-does not follow by inserting a dimension-dependent power into a
-fixed-power estimate with an unspecified constant.
+In one dimension with known mode, Chewi et al.\ \cite{oned} proved a
+sharp $\Theta(\log\log\kappa)$ query bound at fixed TV accuracy.
+Higher-dimensional lower bounds include Gaussian instances \cite{gaussian}.
+For normalized $C^2$ potentials with known mode, $\kappa=2$ and TV error
+$1/10$, OpenAI \cite[Theorem~1.1]{openai} proved both an $\Omega(\log d)$
+lower bound and an every-execution upper bound $C_\nu d^\nu$ for each
+fixed $\nu>0$. Zhou and Suzuki \cite[Theorems~4 and~8]{zs} raised the
+lower bound to $\exp(\Omega(L^{1/3}))$. Our question is how fast the
+query count grows within the subpolynomial regime.
+
+\paragraph{One warm draw.}
+Zhou and Suzuki's Theorem~8 already allows the algorithm to know the
+zero mode and mean and to receive one draw from an unknown law $\omega$.
+Their lower bound at TV error $1/10$ is on the worst-case \emph{expected}
+query count. Their warm density is smooth, everywhere positive and even,
+with $\dd\omega/\dd\pi_V\le3$ and $\dd\pi_V/\dd\omega\le100$.
+Theorem~\ref{thm:lower} increases the exponent for the \emph{one-sided}
+promise at error $1/4$ in each of four criteria; see also the truncation
+argument at the end of Section~\ref{sec:count}. Our conditioning can give
+zero mass to a set of positive target mass, so we do not obtain the
+larger exponent under their two-sided promise.
 
 Our lower bound builds on the mixed Gaussian tensors, fresh directions,
 gated perturbations and warm-start argument of \cite{zs}. We use one
@@ -136,19 +148,46 @@ both ends of the overlap interval. Two private tensor components allow
 us to test this cancellation on a whole measurement span. Their high
 degree enters a norm bound once, not at each descent of the counting tree.
 
-The upper bound uses the proximal construction of \cite{lst,ccsw}; see
-also \cite{picard,cloud} for Gaussian smoothing and Picard methods in
-sampling. The conditional jets, divergence identities, stationary
-centering flow, numerical scheme and Gaussian seed transformation below
-are based on \cite{openai}. We give the dependence on differentiation
-order, including a proof of the all-split jet estimate. The changes
-that yield \eqref{eq:upper} are a single trace estimate for nested
-adjoints, a precision allowance depending on the depth of a term in a
-formula, and a translation bound that excludes the final mean calls
-but includes the work supplying their centers.
+\paragraph{Fixed powers and quantitative bounds.}
+Guo, Yuan, He, Liang, Tao and Chen \cite[Theorems~3--4]{guo} extend
+gradient-only proximal sampling beyond log-concavity. For $C^2$
+potentials with $\beta$-Lipschitz gradient and a log-Sobolev inequality
+of constant $\alpha$, their query bound for TV error $0<\eps<1/4$ in
+$d\ge2$ is $C_\nu (\beta/\alpha)(d+\beta/\alpha+\eps^{-1}+|\nabla V(x_0)|^2/\beta)^\nu$
+for each fixed $\nu>0$ and starting point $x_0$. Under a Poincaré
+inequality they use a warm
+start with a known order-two Rényi bound. They use OpenAI's noisy local
+sampler and conditional decoding \cite[Proposition~5 and Lemma~6]{guo}.
+Even in the strongly convex case, the dependence of $C_\nu$ on $\nu$
+is unspecified, so choosing $\nu$ as a function of $d$ does not yield
+\eqref{eq:upper}. Their guarantee is in TV, not all four criteria
+simultaneously. Their lower bound for initialization at a stationary
+point under a Poincaré inequality does not sharpen Zhou and Suzuki's
+strongly log-concave lower bound.
+
+We use the proximal construction of \cite{lst,ccsw}. The conditional
+jets, divergence identities, stationary centering flow, numerical scheme
+and Gaussian seed transformation follow \cite{openai}. We rederive the
+estimates needed here. In particular, \cite[Theorem~4.4]{openai} opens
+one trace per inductive divergence estimate and controls derivative and
+moment orders with a constant depending on the expression. We expand
+the entire growing expression inside one trace and bound the cost in
+terms of its size. In the recursion we charge precision by the tier of
+a term and count translation paths separately from query paths.
+
+\paragraph{Other sampling regimes.}
+Shen and Lee \cite{sl} discretize underdamped Langevin dynamics by a
+randomized midpoint method for $W_2$ sampling. Altschuler and Chewi
+\cite{ac} use underdamped dynamics to initialize the Metropolis-adjusted
+Langevin algorithm, achieving $\widetilde O(\sqrt d)$ dimension dependence
+at high accuracy. See also \cite{picard,cloud} for Gaussian smoothing
+and Picard methods. Kook and Vempala \cite{kv} study general log-concave
+targets from a warm start via In-and-Out and exponential lifting.
+Chen, Chewi, Daskalakis and Rakhlin \cite{ccdr} obtain high accuracy
+with light-tailed stochastic queries rather than the exact oracle here.
 
 \paragraph{What the oracle reveals.}
-One-point bandit regret bounds \cite{bel,rh,bjlr,pw,wp} concern scalar
+One-point bandit regret bounds such as \cite{bel} concern scalar
 feedback. To see the distinction, take a known orthogonal matrix $U$,
 signs $s_j$ and $w=d^{1/8}$. The perturbation
 \[
@@ -156,20 +195,22 @@ signs $s_j$ and $w=d^{1/8}$. The perturbation
 \]
 of $3|x|^2/4$ keeps the Hessian spectrum in $[1.01,1.99]$. Multiplying
 the rotated gradient residual coordinatewise by $\sin(wUx)$ reveals
-all signs at a single generic point. A scalar information bound would
-miss this. Likewise we count total queries, not parallel depth as in
-stochastic convex optimization \cite{jst}, and control an output law,
-not a last-iterate loss as in the SGD analysis of \cite{evron}.
+all signs at any one point where none of these sines vanishes.
 
 \section{A family of gated potentials}\label{sec:family}
 
-We first take $\kappa=2$ and let $d\to\infty$. For $x\ne0$ put
-$r=|x|/\sqrt d$ and $u=x/|x|$. For unit vectors set
+We first take $\kappa=2$ and let $d\to\infty$. Fix a unit vector
+$e_\circ$ in advance. For every point $x$ put $r=|x|/\sqrt d$ and
+record the direction
+\[
+ u=\theta(x)=\begin{cases}x/|x|,&x\ne0,\\ e_\circ,&x=0.\end{cases}
+\]
+For unit vectors set
 \[
  D(u,v)=\sqrt{1-\langle u,v\rangle^2}=\|uu^T-vv^T\|_{\op}.
 \]
-This is a metric on unoriented lines. We assign a fixed direction to
-zero in distance comparisons. Write
+This is a metric on unoriented lines. In a distance comparison each
+point stands for its recorded direction, regardless of radius. Write
 \begin{align*}
  \ell&=\lceil\log d\rceil,\qquad
  h=\left\lfloor10^{-3}\sqrt{\ell/\log\ell}\right\rfloor,\qquad Q=2^h,\\
@@ -367,7 +408,7 @@ $X_j=H_j\prod_{k<j}(I-H_k)X$. In $X_j$ the selected block is a pure
 product, hence its count is binomial with parameter $s_j$. Let $F$ be
 the event that \emph{every} block fraction differs from its own $s_j$
 by more than $\Delta/2$. By the triangle inequality, Hoeffding's bound
-and Cauchy--Schwarz,
+for independent draws \cite[Theorem~2]{hoeffding} and Cauchy--Schwarz,
 \[
  \|P_F X\|\le\sum_j\|P_F X_j\|
  \le\sqrt{2Q}\exp(-cN\Delta^2/Q).
@@ -375,8 +416,8 @@ and Cauchy--Schwarz,
 The original $X$ is permutation invariant, so its strings conditional
 on the total count are uniform. Given a bad count $k$, the probability
 that some block fraction differs from $k/N$ by at least $\Delta/2$ is
-at most $2Q\exp(-cN\Delta^2/Q)$ by Hoeffding's inequality for sampling
-without replacement \cite{hoeffding}. Otherwise $F$ occurs. Consequently
+at most $2Q\exp(-cN\Delta^2/Q)$ by Hoeffding's comparison for sampling
+without replacement \cite[\S6, Theorem~4]{hoeffding}. Otherwise $F$ occurs. Consequently
 $\|P_F X\|^2\ge(1-o(1))\|P_{\rm bad}X\|^2$. The claim follows since
 $N\Delta^2/Q=d^{1/100-o(1)}$.
 \end{proof}
@@ -418,16 +459,24 @@ the span bound proves both assertions.
 \subsection{The information needed to pass a gate}
 
 Say level $i$ is \emph{active} at a point when all preceding gates pass.
-At each active query give the algorithm the pass bit and the value and
-spherical gradient of $A_i$. Give those of $B_i$ only if this active
-query passes $i$. These data simulate the actual oracle by
-\eqref{eq:potential}: a failed gate kills both its load and the first
-derivative of its load. At zero use the fixed direction for field
-observations and declare all gates failed. This convention also covers
-queries outside the shell, where the true perturbation is zero.
-Include the output as a final test point with no observations. We may
-cap and extend policies on histories outside the model, and always feed
-zero as the announced mode and mean.
+For the lower bound give an enhanced answer at each query $x$. At every
+active level $i$ return the pass bit and the value and spherical gradient
+of $A_i$; return those of $B_i$ only if the query also passes $i$.
+Use $\theta(x)$ for \emph{both} the linear observations and every witness
+distance. In particular, outside $.6<r<1.1$ all gates fail but level zero
+is active: measure and record at $x/|x|$ for every nonzero such query,
+and at $e_\circ$ for $x=0$. Include the output as a final test point
+with its recorded direction but no observations.
+
+One enhanced answer suffices for the exact pair $(V(x),\nabla V(x))$.
+In the shell, $\nabla_x F(\theta(x))=|x|^{-1}\nabla_S F(\theta(x))$
+for either field, and all radial factors are known. A failed $G_i$ in
+\eqref{eq:potential} kills all subsequent loads and their first
+derivatives, not the current $U_i(A_i)$, for which $A_i$ is available.
+Outside the shell the pair is simply $(3|x|^2/4,3x/2)$, including at
+zero. Thus a policy for the original oracle uses no extra calls in this
+simulation. We may cap and extend policies on histories outside the
+model, and always feed zero as the announced mode and mean.
 
 \begin{lemma}[Witnesses]\label{lem:witness}
 Consider a policy with at most $Q$ queries, either under the tensor prior
@@ -444,17 +493,19 @@ the initial direction.
 \end{lemma}
 \begin{proof}
 Fix a schedule of pass bits in advance and simulate with these bits,
-using actual linear field observations for the specified channels.
+overriding them by failures outside the shell. Use the scheduled prefix
+to determine activity and earlier passes, and take the specified linear
+observations at the recorded directions. Test the actual gate at each
+point \emph{before} its observations.
 For a fixed level freeze the random seed and all other levels, first
 conditioning on the initial point if present. Subtract the deterministic
 conditional means in the linear observations for the analysis. The
 remaining tensor vector is a standard Gaussian. The planted mean of
 $B_i(u)$ is $-d\beta_i f(\langle u,u_0\rangle^2)$, negligible compared
 with $d\beta_i$ outside alternative 3 by the minimum power $K$ and
-$K b_i^2=4\ell^2$. We test each point \emph{before} its observations.
-For the schedule matching the actual run the simulations agree by
-induction. We will union bound over all schedules, not condition on a
-match, which could destroy Gaussianity.
+$K b_i^2=4\ell^2$. For the schedule matching the actual run the
+simulations agree by induction. We take a union bound over all schedules
+rather than conditioning on a match, which could destroy Gaussianity.
 
 At a step project the new linear representers off the old measurement
 space. Conditional on the history, the projection of the centered
@@ -498,8 +549,13 @@ $Y$ with the representer of $B_i(u)$ is exactly
 \begin{equation}\label{eq:pair}
  2d\left[\tr(T_{f'}S_A)+\tr(T_{g'+w^2(N+1)z^N}S_B)\right].
 \end{equation}
-When alternatives 1 and 2 fail, Lemma~\ref{lem:bernstein} applies on
-the respective spans. Each trace is at most
+Every $v_j$ contributing to $S_A$ is the recorded direction of an
+earlier active query, even for an outside-shell observation. Every
+$v_j$ contributing to $S_B$ also passed $i$ in the prefix. Thus failure
+of alternative 1 excludes $[a_i,b_i]$ for every $D(u,v_j)$ in the
+first span, and failure of alternative 2 gives $D(u,v_j)>b_i$ in the
+second. Lemma~\ref{lem:bernstein} applies to precisely these spans.
+Each trace is at most
 $d^{-80}\sqrt Q\|S_E\|_{\frob}$ in absolute value by the nuclear norm
 bound. There is no division by a small Gram eigenvalue.
 
@@ -524,8 +580,11 @@ $|B_i|>d\beta_i/2$, proving the lemma.
 \section{Counting witnesses and separating laws}\label{sec:count}
 
 Write $P_i$ for the set of points passing $0,\ldots,i$ and
-$P_{-1}=\R^d$. We now restrict the counting to transcript points,
-including the output. On the event of Lemma~\ref{lem:witness}, take
+$P_{-1}=\R^d$. We count transcript points, including the output.
+Membership uses the actual point; $D$ uses only its recorded direction.
+In particular an outside-shell query can be a leaf in $P_{-1}$ but
+does not add a second point for its observation. On the event of
+Lemma~\ref{lem:witness}, take
 $u\in P_i$, subject in the initialized case to $D(u,u_0)>4b_i$.
 There is another transcript point $v\in P_{i-1}$ with
 \begin{equation}\label{eq:child}
@@ -607,7 +666,8 @@ sequence of instances, by intersection of finitely many typical events.
 
 \begin{proof}[Conclusion of Theorem~\ref{thm:lower}]
 For each policy capped at $Q$ the preceding instances violate the
-required accuracy. The choice of $h$ yields the claimed rate. For
+required accuracy. The simulation preserves this cap, and
+$\log Q=(10^{-3}\log 2+o(1))\sqrt{L/\log L}$, giving the claimed rate. For
 $\kappa\ge2$ use the same subclass. If $1<\kappa<2$, use base curvature
 $\alpha=(1+\kappa)/2$ and base Gaussian $\N(0,\alpha^{-1}I)$, multiplying
 all radial thresholds, including the core's, by $\sqrt{(3/2)/\alpha}$.
@@ -672,9 +732,11 @@ of $\nu_{x,r}*\N(0,I)$.
 \end{proposition}
 
 Sections~\ref{sec:jets}--\ref{sec:recursive} prove this proposition.
-We record two comparisons. For a potential $H$ with lower curvature
-$c>0$, let $\pi_H\propto e^{-H}$. We use the Poincaré inequality with
-constant $1/c$ (the Brascamp--Lieb inequality \cite{bl}) and
+For the following comparisons assume $H,J$ have globally Lipschitz
+gradients, $e^{-H},e^{-J}$ are normalizable and the corresponding laws
+$\pi_H,\pi_J$ have finite second moments. Assume $H$ has lower curvature
+$c>0$. We use the Poincaré inequality for $\pi_H$ with constant $1/c$
+(the Brascamp--Lieb inequality \cite{bl}) and
 \begin{equation}\label{eq:comparison}
  W_2(\pi_H,\pi_J)\le c^{-1}\|\nabla H-\nabla J\|_{L^2(\pi_J)}.
 \end{equation}
@@ -683,8 +745,8 @@ and shared Brownian motion. Differentiating the squared separation and
 using strong monotonicity gives for its square root in expectation
 $a(t)=(\E|X_t-Y_t|^2)^{1/2}$ the inequality
 $a'\le-ca+\|\nabla H-\nabla J\|_{L^2(\pi_J)}$ when $a>0$. Integrate and
-let time tend to infinity. The drifts here are globally Lipschitz;
-smooth approximation also gives both comparisons for $C^{1,1}$ data.
+let time tend to infinity. Smooth approximation also gives both
+comparisons for $C^{1,1}$ data.
 
 The mode $z_0$ of \eqref{eq:local} solves $z_0=-rg(x+rz_0)$ by
 contraction, so $|z_0|\le2r|g(x)|$. Integration by parts against
@@ -725,7 +787,7 @@ groups as a matrix between Euclidean tensor products. Write
 $|\cdot|_{\spl}$ for the operator norm in any specified split;
 estimates are uniform in that choice.
 
-\begin{lemma}[All splits, following \cite{openai}]\label{lem:jets}
+\begin{lemma}[All splits]\label{lem:jets}
 Pointwise, for all $j\ge1$,
 \begin{equation}\label{eq:jet}
  |U_j|_{\spl}\le(Cj)^{Cj} L_1(\sqrt a)^{-(j-1)}.
@@ -735,6 +797,7 @@ on $\nabla^j\nabla^2 H_\rho$ are
 $(C(j+1))^{C(j+1)}(\sqrt a)^{-j}$.
 \end{lemma}
 \begin{proof}
+We follow \cite[Lemma~3.1 and Proposition~3.2]{openai}.
 Under the conditional law the vector $S=(Z,g(x+rZ)/L_1)$ has Poincaré
 constant $O(a)$: the conditional curvature is at least $1/a-l$ and the
 map defining $S$ is $\sqrt2$-Lipschitz. For its normalized exponential
@@ -804,6 +867,9 @@ pairing with a transported test, since
 $\D\nabla\varphi=\nabla\D\varphi+r(DM)^T\nabla\varphi$.
 
 \paragraph{One trace for a whole expression.}
+To make the trace argument of \cite[Theorem~4.4]{openai} uniform in
+the expression, we keep all nested adjoints inside the same moment
+until only elementary tensors remain.
 Consider tensor expressions formed from $U_j/L_1$ by slot permutations,
 single-edge contractions of two factors each retaining a slot, and
 adjoints leaving at least two slots. Give a leaf weight $j-1$, add
@@ -1312,8 +1378,24 @@ formula starts a new expression tree. Use the following transitions:
   \Samp\text{ position anchor of }\Mean &(b-10T,p-B/16).
  \end{array}
 \end{equation}
-The accuracy decrease is proportional to the tier because sensitivity
-to a mean in a center decreases at every intervening expression.
+In \cite[\S7.3, (7.3)]{openai} the accuracy exponent decreases by a
+fixed $1/4$ for every non-output mean, irrespective of tier. Here the
+decrease $(j-1)B/16$ in log accuracy reflects the $j-1$ successive
+center sensitivities. This lets us bound the sum of tiers on a path.
+
+\paragraph{Evaluation order.}
+For example, suppose a $\Mean$ parent has output $b_0+a u_{E_i,r_i}$
+with $E_i=c_0+c u_{E_j,r_j}$, $j<i$, and $E_j$ direct. Allocate disjoint slots
+for both occurrences and the residual noises. From the original $(b,p)$
+assign $(b+T/2,p)$ to the recipient at tier~1 and $(b-10T,p-B/16)$ to
+its supplier at tier~2. First evaluate $E_j$ with noise $n_j$ and finish
+the supplier using $P_j$ on its own slots. Form the noisy $E_i$ from
+its return, including the center residual. Apply $P_i$ only to the
+recipient's slots, run it at this supplied center, then form the parent
+output and add its residual. Repeated terms require fresh copies of
+this computation. Only the ideal center noise is Gaussian by design;
+the actual center error is controlled at fixed seeds, not absorbed as
+independent noise.
 
 \subsection{Finiteness and noise bounds}
 
@@ -1372,6 +1454,10 @@ slots for the center expressions, has size
 Only terminals query $g$.
 
 \subsection{The smaller translation bound}\label{sec:shift}
+
+The reserve shift and the inclusion of all center suppliers follow
+\cite[\S7.5]{openai}. We bound the shift norm by counting only paths
+that remain after deleting edges with zero shift.
 
 For a terminal shift only $Z$ in \eqref{eq:terminal}, with coefficient
 $-1$. Otherwise in $\Samp$ shift its Gaussian anchor by
@@ -1495,6 +1581,9 @@ finite maps of the observations and Gaussian inputs are Borel.
 
 \subsection{Removing the auxiliary noise}
 
+We use the conditional variance halving of \cite[\S8.2]{openai}; see
+also \cite[Lemma~6]{guo}. We track $W_2$ errors down to the final center.
+
 \begin{lemma}\label{lem:remove}
 For $F$ as in \eqref{eq:local}, one can sample from $\nu_{0,1}$ to
 $W_2$ error $e^{-18m}D(0)$ with $O(m)$ calls of
@@ -1612,6 +1701,10 @@ in the constant of \eqref{eq:upper}.
 
 \section{Why a location convention matters}
 
+Chewi et al.\ \cite[p.~3, footnote~1]{oned} point out that finding the
+mode requires prior localization. The next argument concerns sampling
+itself: it separates the output law from the target in all four criteria.
+
 \begin{proposition}\label{prop:location}
 With neither a location bound nor a warm draw, no finite uniform query
 cap suffices at error $1/4$ for any of the four criteria, even for
@@ -1654,9 +1747,12 @@ quadratic coordinates extend the argument to every dimension.
 
 The companion program \texttt{verify.py} checks finite identities and
 inequalities. Its rotated-frame test recovers all signs from one
-gradient. Its curvature test uses a finite example, not a realization
-of the asymptotic tensor prior. In coordinates $z=x/\sqrt d$ put
-$r=|z|$, $s=z_1/r$, $t=z_2/r$. Use the quintic
+generic gradient and rejects an oversized perturbation. Its curvature
+test uses a finite example, not a realization of the asymptotic tensor
+prior. In coordinates $z=x/\sqrt d$ put $r=|z|$. Only inside
+$.6<r<1.1$ form $s=z_1/r$, $t=z_2/r$; elsewhere the perturbation is
+zero. At $r=0$ and $r=10^{-250}$ the test checks the base quadratic,
+including directional curvature $3/2$. Use the quintic
 $S(u)=10u^3-15u^4+6u^5$ on $[0,1]$, extended by constants, for the
 ascending and descending ramps of $C,J$ with respective widths $.1,.05$
 at the shell endpoints of Section~\ref{sec:family}. The perturbation
@@ -1676,21 +1772,29 @@ $10^{-7}(2H(3)+H(6))<.09$. On the two-coordinate grid, reflection and
 rotation in the other coordinates reduce the Hessian to a $2\times2$
 block and a repeated eigenvalue.
 
-The other checks cover the signed filter, exact rational Bernstein and
-private-slot identities at nearly coincident points, tensor count tails,
-disjoint witness subtrees, the warm constants, Gaussian transport and
-stationarity on diagonal quadratics, seed covariance and label scales.
-They neither implement the full recursive sampler nor certify the
-asymptotic proofs.
+Besides diagonal quadratics, we test \eqref{eq:kernel} at $r=1$ for
+an equal mixture of two Gaussians with means $\pm(.4,-.43)$ and common
+covariance $\operatorname{diag}(.8,1.25)$. The conditional jets need
+not commute. Backward integration and finite differences check the
+weighted row divergence of $K$ in Lemma~\ref{lem:stationary}; substituting
+$K^T$ fails the same test. The seed covariance check likewise rejects
+the identity in place of \eqref{eq:absorb} for a nonzero shift.
+Other checks cover the signed filter, rational Bernstein and private-slot
+identities at nearly coincident points, tensor count tails, disjoint
+witness subtrees, warm constants and label scales. These finite checks
+neither implement the full recursive sampler nor certify the asymptotic
+proofs.
 
 \section*{Acknowledgments and Provenance}
 Parts of this work—including proof exploration, verification scripts, and manuscript drafting—were assisted by Antigravity and Codex. The authors directed the research, verified all mathematical arguments and computational checks, and take full responsibility for the final manuscript.
 
 \begin{thebibliography}{99}
-\bibitem{bjlr}
-A.~Bakhtiari, K.~Jamieson, T.~Lattimore, and L.~Ratliff.
-Adversarial bandit convex optimization with $d^{3/2}\sqrt{n}$ regret.
-\arxiv{2611.33531}, 2026.
+\bibitem{ac}
+J.~M. Altschuler and S.~Chewi.
+Faster high-accuracy log-concave sampling via algorithmic warm starts.
+\emph{Proc. FOCS}, 2169--2176, 2023; \emph{J. ACM} 71(3), Article~24,
+1--55, 2024. \arxiv{2302.10249}.
+\href{https://doi.org/10.1145/3653446}{doi:10.1145/3653446}.
 
 \bibitem{bl}
 H.~J. Brascamp and E.~H. Lieb.
@@ -1703,14 +1807,19 @@ S.~Bubeck, R.~Eldan, and Y.~T. Lee.
 Kernel-based methods for bandit convex optimization.
 \emph{J. ACM} 68(4), 2021. \arxiv{1607.03084}.
 
+\bibitem{ccdr}
+F.~Chen, S.~Chewi, C.~Daskalakis, and A.~Rakhlin.
+High-accuracy log-concave sampling with stochastic queries.
+\emph{Proc. COLT}, PMLR 336:1341--1372, 2026. \arxiv{2602.14342}.
+
 \bibitem{picard}
 F.~Chen, S.~Chewi, J.~Lu, and M.~S. Zhang.
-Smoothed Picard Hamiltonian Monte Carlo. \arxiv{2609.06906}, 2026.
+Smoothed Picard Hamiltonian Monte Carlo. Preprint, \arxiv{2609.06906v2}, 2026.
 
 \bibitem{cloud}
 F.~Chen, S.~Chewi, J.~Lu, and M.~S. Zhang.
 High-accuracy simulation of Picard HMC, part I: Gaussian cloud correction.
-\arxiv{2609.38710}, 2026.
+Preprint, \arxiv{2609.38710v1}, 2026.
 
 \bibitem{ccsw}
 Y.~Chen, S.~Chewi, A.~Salim, and A.~Wibisono.
@@ -1720,22 +1829,28 @@ Improved analysis for a proximal algorithm for sampling.
 \bibitem{gaussian}
 S.~Chewi, J.~de Dios Pont, J.~Li, C.~Lu, and S.~Narayanan.
 Query lower bounds for log-concave sampling.
-\emph{J. ACM} 71(4), 2024.
+\emph{J. ACM} 71(4), Article~29, 1--42, 2024. \arxiv{2304.02599}.
+\href{https://doi.org/10.1145/3673651}{doi:10.1145/3673651}.
 
-\bibitem{evron}
-I.~Evron, R.~Levinstein, M.~Schliserman, U.~Sherman, T.~Koren,
-D.~Soudry, and N.~Srebro.
-From continual learning to SGD and back: Better rates for continual
-linear models. \arxiv{2504.04579}, 2025.
+\bibitem{oned}
+S.~Chewi, P.~R. Gerber, C.~Lu, T.~Le Gouic, and P.~Rigollet.
+The query complexity of sampling from strongly log-concave distributions
+in one dimension. \emph{Proc. COLT}, PMLR 178:2041--2059, 2022.
+\arxiv{2105.14163v2}.
+
+\bibitem{guo}
+W.~Guo, B.~Yuan, Y.~He, J.~Liang, M.~Tao, and Y.~Chen.
+Subpolynomial-query proximal sampling beyond log-concavity.
+Preprint, \arxiv{2611.03442v1}, November 2, 2026.
 
 \bibitem{hoeffding}
 W.~Hoeffding. Probability inequalities for sums of bounded random
 variables. \emph{J. Amer. Statist. Assoc.} 58:13--30, 1963.
 
-\bibitem{jst}
-A.~Jambulapati, A.~Sidford, and K.~Tian.
-Closing the computational-query depth gap in parallel stochastic convex
-optimization. \emph{Proc. COLT}, PMLR 247:2608--2643, 2024.
+\bibitem{kv}
+Y.~Kook and S.~S. Vempala.
+A unified complexity bound for logconcave sampling.
+Preprint, \arxiv{2606.12694}, 2026.
 
 \bibitem{lst}
 Y.~T. Lee, R.~Shen, and K.~Tian.
@@ -1743,26 +1858,18 @@ Structured logconcave sampling with a restricted Gaussian oracle.
 \emph{Proc. COLT}, PMLR 134:2993--3050, 2021.
 
 \bibitem{openai}
-OpenAI. \href{https://github.com/openai/math/blob/main/preprints/Subpolynomial-query-complexity-for-well-conditioned-log-concave-sampling-September-26-2026/article.pdf}{Subpolynomial query complexity for well-conditioned log-concave sampling}.
+OpenAI. \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Subpolynomial-query-complexity-for-well-conditioned-log-concave-sampling-September-26-2026/article.pdf}{Subpolynomial query complexity for well-conditioned log-concave sampling}.
 OpenAI Math Release preprint, September 26, 2026.
 
-\bibitem{pw}
-Q.~Peng and P.~Wu. A dimension gap in bandit convex optimization:
-Stochastic versus adversarial regret. Zenodo, 2026.
-\href{https://doi.org/10.5281/zenodo.25394601}{doi:10.5281/zenodo.25394601}.
-
-\bibitem{rh}
-N.~Rajaraman and Y.~Han. The price of hidden curvature: Improved lower
-bounds for bandit convex optimization. \arxiv{2607.18652}, 2026.
-
-\bibitem{wp}
-P.~Wu and Q.~Peng. Stochastic bandit convex optimization below the
-$17/12$ dimension exponent. Zenodo, 2026.
-\href{https://doi.org/10.5281/zenodo.25399517}{doi:10.5281/zenodo.25399517}.
+\bibitem{sl}
+R.~Shen and Y.~T. Lee.
+The randomized midpoint method for log-concave sampling.
+\emph{Advances in Neural Information Processing Systems} 32 (NeurIPS),
+2019. \arxiv{1909.05503}.
 
 \bibitem{zs}
 H.~Zhou and T.~Suzuki. Towards the query complexity of sampling under
 strong log-concavity and log-Sobolev inequalities.
-\arxiv{2611.05813}, 2026.
+Preprint, \arxiv{2611.05813v1}, 2026.
 \end{thebibliography}
 \end{document}

@@ -19,6 +19,8 @@ def close(actual, expected, tolerance=1e-10):
 
 def rotate(vector, inverse=False):
     values = list(vector)
+    if not values or len(values) & (len(values) - 1):
+        raise ValueError("rotate requires a positive power-of-two length")
     stride = len(values) // 2 if inverse else 1
     while 0 < stride < len(values):
         for start in range(0, len(values), 2 * stride):
@@ -28,6 +30,12 @@ def rotate(vector, inverse=False):
                 values[index + stride] = (left - right) / math.sqrt(2)
         stride = stride // 2 if inverse else 2 * stride
     return values
+
+
+def valid_frame_curvature(signs, phases, amplitude):
+    eigenvalues = [1.5 + amplitude * sign * math.cos(phase)
+                   for sign, phase in zip(signs, phases)]
+    return 1 < min(eigenvalues) <= max(eigenvalues) < 2
 
 
 def frame_stress(seconds):
@@ -40,9 +48,7 @@ def frame_stress(seconds):
             signs = [generator.choice((-1, 1)) for _ in position]
             frequency = dimension ** 0.125
             phases = [frequency * value for value in rotate(position)]
-            eigenvalues = [1.5 + 0.49 * sign * math.cos(phase)
-                           for sign, phase in zip(signs, phases)]
-            require(1 < min(eigenvalues) <= max(eigenvalues) < 2, "frame curvature")
+            require(valid_frame_curvature(signs, phases, 0.49), "frame curvature")
             correction = rotate([0.49 * sign * math.sin(phase) / frequency
                                  for sign, phase in zip(signs, phases)], inverse=True)
             gradient = [1.5 * value + offset for value, offset in zip(position, correction)]
@@ -51,7 +57,9 @@ def frame_stress(seconds):
                          for entry, phase in zip(observed, phases)]
             require(signs == recovered, "one-query sign recovery")
             cases += 1
-    require(1.5 + 0.51 > 2, "negative control: excessive perturbation")
+    require(valid_frame_curvature((1, -1), (0, 0), 0.49), "zero-phase curvature")
+    require(not valid_frame_curvature((1, -1), (0, 0), 0.51),
+            "curvature check accepted an oversized perturbation")
     print(f"PASS rotated signs: {cases} cases, d=32,128,512; full leakage")
 
 
@@ -97,9 +105,9 @@ def gated_jet(radius, cosine, direction, dimension, load):
     base = (radius * cosine, radius * sine, 0.0)
     point = [Jet(value, slope / math.sqrt(dimension)) for value, slope in zip(base, direction)]
     squared = sum(value * value for value in point)
-    radial = squared.power(0.5)
     potential = 0.75 * squared
     if 0.6 < radius < 1.1:
+        radial = squared.power(0.5)
         scale = radial.power(-1)
         first = (point[0] * scale).power(4)
         second = (point[1] * scale).power(4)
@@ -118,6 +126,11 @@ def gated_curvature():
     certificate = 1e-7 * (2 * product_bound(3) + product_bound(6))
     require(certificate < 0.09, "curvature safety margin")
     axes = [(1, 0, 0), (0, 1, 0), (0, 0, 1)]
+    for radius in (0.0, 1e-250):
+        jet = gated_jet(radius, 1.0, axes[0], 32, 1)
+        close(jet.value, 0.75 * 32 * radius ** 2)
+        require(math.isclose(jet.first, 1.5 * math.sqrt(32) * radius), "near-origin slope")
+        close(jet.second, 1.5)
     diagonal = (math.sqrt(0.5), math.sqrt(0.5), 0)
     smallest, largest = 2, 1
     for dimension in (32, 128, 512):
@@ -136,8 +149,8 @@ def gated_curvature():
     require(1 < 1.5 - certificate <= smallest < 1.5 < largest <= 1.5 + certificate < 2,
             "gated Hessian spectrum")
     require(gated_jet(0.8, 0.9, axes[0], 32, 1).value !=
-            gated_jet(0.8, 0.9, axes[0], 32, -1).value, "active gate remains hidden")
-    print(f"PASS gated shell: spectral range [{smallest:.8f}, {largest:.8f}]")
+            gated_jet(0.8, 0.9, axes[0], 32, -1).value, "active gate failed to change the value")
+    print(f"PASS origin, radius 1e-250 and gated shell: spectral range [{smallest:.8f}, {largest:.8f}]")
 
 
 def flat_filter():
@@ -281,17 +294,86 @@ def gaussian_transport():
     print("PASS Gaussian transport, stationary path identity, proximal invariance")
 
 
+def noncommuting_transport():
+    variances = (0.8, 1.25)
+    offset = (0.4, -0.43)
+    endpoint = 0.9
+
+    def mixture_field(rho, position):
+        inverse = [1 / (1 + rho ** 2 * (variance - 1)) for variance in variances]
+        slopes = [(1 - variance) * scale for variance, scale in zip(variances, inverse)]
+        axis = [value * scale for value, scale in zip(offset, inverse)]
+        sign = math.tanh(rho * dot(axis, position))
+        mean = [rho * slope * value - sign * entry
+                for slope, value, entry in zip(slopes, position, axis)]
+        jet = [[int(row == col) * slopes[row] - (1 - sign ** 2) * first * second
+                for col, second in enumerate(axis)] for row, first in enumerate(axis)]
+        return mean, jet
+
+    def backward_derivative(rho, state):
+        mean, jet = mixture_field(rho, state[:2])
+        jacobian = (state[2:4], state[4:6])
+        product = [dot(row, column) for row in jacobian for column in zip(*jet)]
+        return ([-value for value in mean] + [rho * value for value in product]
+                + [-value for value in product])
+
+    def kernel_transpose(position):
+        state = list(position) + [1, 0, 0, 1, 0, 0, 0, 0]
+        steps = 64
+        step = -endpoint / steps
+        for index in range(steps):
+            rho = endpoint + index * step
+            stages = []
+            slope = [0.0] * len(state)
+            for fraction in (0, 0.5, 0.5, 1):
+                probe = [value + fraction * step * delta for value, delta in zip(state, slope)]
+                slope = backward_derivative(rho + fraction * step, probe)
+                stages.append(slope)
+            state = [value + step * dot((1, 2, 2, 1), column) / 6
+                     for value, column in zip(state, zip(*stages))]
+        return state[6:8], state[8:10]
+
+    def kernel(position):
+        return tuple(zip(*kernel_transpose(position)))
+
+    def divergence_error(matrix):
+        point = (1.2, -0.7)
+        mean, _ = mixture_field(endpoint, point)
+        score = [value + endpoint * entry for value, entry in zip(point, mean)]
+        divergence = [dot(row, score) for row in matrix(point)]
+        delta = 1e-5
+        for slot in range(2):
+            left, right = list(point), list(point)
+            left[slot] -= delta
+            right[slot] += delta
+            lower, upper = matrix(left), matrix(right)
+            for row in range(2):
+                divergence[row] -= (upper[row][slot] - lower[row][slot]) / (2 * delta)
+        return max(abs(value - target) for value, target in zip(divergence, mean))
+
+    error = divergence_error(kernel)
+    transposed_error = divergence_error(kernel_transpose)
+    require(error < 2e-8, "noncommuting transport divergence")
+    require(transposed_error > 1e-5, "divergence check missed the wrong transpose")
+    print(f"PASS mixture transport: divergence error {error:.2g}, wrong transpose {transposed_error:.2g}")
+
+
+def restores_covariance(transform, shift):
+    return all(abs(dot(transform[row], transform[col]) + first * second - int(row == col)) < 1e-10
+               for row, first in enumerate(shift) for col, second in enumerate(shift))
+
+
 def absorption_and_ledger():
-    shift = [0.2, -0.35, 0.6, 0.15]
+    shift = [0.2, -0.35, 0.25, 0.15]
     squared = dot(shift, shift)
     constant = 1 / (1 + math.sqrt(1 - squared))
-    transform = [[int(row == col) - constant * first * second
+    identity = [[int(row == col) for col in range(len(shift))] for row in range(len(shift))]
+    transform = [[identity[row][col] - constant * first * second
                   for col, second in enumerate(shift)] for row, first in enumerate(shift)]
+    require(restores_covariance(transform, shift), "seed covariance")
+    require(not restores_covariance(identity, shift), "covariance check accepted the identity transform")
     for row, first in enumerate(shift):
-        for col, second in enumerate(shift):
-            close(dot(transform[row], transform[col]) + first * second, int(row == col))
         close(dot(transform[row], shift) / math.sqrt(1 - squared), first)
-    require(1 + squared > 1.1, "missing covariance subtraction should fail")
     for radius in (0.05, 0.2, 0.4):
         endpoint = math.sqrt(1 - radius * radius)
         close(endpoint + radius ** 2 / endpoint, 1 / endpoint)
@@ -329,6 +411,7 @@ def main():
     span_stress()
     warm_test()
     gaussian_transport()
+    noncommuting_transport()
     absorption_and_ledger()
     print("All finite diagnostics passed. These checks do not certify the asymptotic proofs.")
 

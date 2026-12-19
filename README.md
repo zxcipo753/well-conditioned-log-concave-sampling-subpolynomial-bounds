@@ -1,7 +1,10 @@
 # Quantitative Subpolynomial Query Bounds for Well-Conditioned Log-Concave Sampling
 
 Peiwei Wu and Qian Peng (corresponding author: qianpeng@student.unimelb.edu.au)  
-December 20, 2026 · Release `1.0.0`
+December 20, 2026 · Release `1.1.0`
+
+Concept DOI (all versions): [10.5281/zenodo.25423183](https://doi.org/10.5281/zenodo.25423183)  
+Previous release (`1.0.0`): [10.5281/zenodo.25423184](https://doi.org/10.5281/zenodo.25423184)
 
 ## Results
 
@@ -30,6 +33,12 @@ python3 -I -B verify.py
 tectonic main.tex
 ```
 
-The verifier uses only the Python 3.8+ standard library. It checks finite examples and identities for gate curvature, polynomial filters, tensor spans, warm-start constants, Gaussian flows, and recursive noise and cost accounting. It does not certify the asymptotic proofs or implement the full sampler. The default run is deterministic; `--seconds 60` extends the rotated-frame experiment.
+The verifier uses only the Python 3.8+ standard library. It checks finite examples and identities for gate curvature, polynomial filters, tensor spans, warm-start constants, Gaussian flows, and recursive noise and cost accounting. It does not certify the asymptotic proofs or implement the full sampler. The default run is deterministic; `--seconds 60` extends the rotated-frame experiment. Only the diagnostic rotation requires a power-of-two dimension.
+
+The default checks include the origin and radius `1e-250`. Negative controls require the same diagnostics to reject an oversized curvature perturbation, an uncorrected seed covariance, and a transposed transport kernel in a noncommuting Gaussian mixture.
 
 Tectonic builds [main.pdf](main.pdf) from [main.tex](main.tex), with references included in the source. A first build may download TeX resources. Citation metadata is in [CITATION.cff](CITATION.cff).
+
+## Public release and blind review
+
+This is the named Zenodo preprint. For double-blind review, build a separate copy without author names, contact links, identifying PDF metadata or release links. Do not distribute this README, `CITATION.cff` or `.zenodo.json` with that copy. Retain the provenance disclosure and scholarly citations.
