@@ -1,0 +1,32 @@
+{
+  "title": "Quantitative Subpolynomial Query Bounds for Well-Conditioned Log-Concave Sampling",
+  "version": "1.0.0",
+  "publication_date": "2026-12-20",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "creators": [
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    },
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    }
+  ],
+  "description": "For a fixed condition number κ > 1, consider sampling from a density proportional to exp(−V) on Euclidean space, where V is 1-strongly convex with κ-Lipschitz gradient and its minimizer is known. With L = log d and error 1/4, the worst-case exact first-order query count lies between exp(c sqrt(L / log L)) and exp(C L^(2/3) (log L)^(1/3)) for all sufficiently large dimensions d. The bounds hold for total variation, either orientation of relative entropy, and unnormalized Euclidean Wasserstein-2 distance. The lower bound uses correlated Gaussian tensor fields and persists for smooth potentials with known mean and one sample from an unknown 3-warm law. The gradient-only upper bound uses Gaussian conditional means, stationary transport, and recursive evaluation with controlled noise. For accuracy ε in (0, 1/4], the upper bound holds with L = log(d/ε).",
+  "keywords": [
+    "log-concave sampling",
+    "first-order query complexity",
+    "strong convexity",
+    "Gaussian tensors",
+    "optimal transport"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/well-conditioned-log-concave-sampling-subpolynomial-bounds",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    }
+  ]
+}
